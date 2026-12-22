@@ -35,6 +35,7 @@ defmodule Exandra.MigrationsTest do
 
           create_if_not_exists table("most_types", primary_key: false) do
             add :id, :uuid, primary_key: true
+            add :cluster_id, :uuid, cluster_key: true
 
             add :my_array, {:array, :int}
             add :my_bigint, :bigint
@@ -86,6 +87,7 @@ defmodule Exandra.MigrationsTest do
       assert %{rows: rows} = TestRepo.query!(query, [keyspace, "most_types"])
 
       assert Enum.sort_by(rows, fn [name, _kind, _type] -> name end) == [
+               ["cluster_id", "clustering", "uuid"],
                ["id", "partition_key", "uuid"],
                ["inserted_at", "regular", "timestamp"],
                ["my_array", "regular", "list<int>"],
